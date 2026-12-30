@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ball Pakdo</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14213d">
+<meta name="claude:search" content="Ball Pakdo is a small catching game. The player drags a paddle with a finger, mouse or arrow keys to catch falling balls; three misses end the game. Dark blue screen with yellow ball.">
+<style>
+:root{--bg:#14213d;--ink:#fff;--ball:#ffd23f;--pad:#3ddc97;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;padding:12px 16px;font-size:20px;font-weight:700}
+canvas{flex:1;min-height:0;width:100%;touch-action:none}
+button{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 20px system-ui,sans-serif;background:var(--ball);color:var(--bg);border:0;border-radius:12px;padding:16px 28px}
+</style>
+</head>
+<body>
+<header><span id="s">Score 0</span><span id="l">Jaan 3</span></header>
+<canvas id="c" aria-label="Game area"></canvas>
+<button id="b">Game shuru karo</button>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),b=document.getElementById('b'),s=document.getElementById('s'),l=document.getElementById('l');
+let W,H,px,bx,by=0,score=0,lives=3,on=false,last=0;
+function size(){W=c.width=c.clientWidth;H=c.height=c.clientHeight;px=W/2;draw()}
+function drop(){bx=20+Math.random()*(W-40);by=-15}
+function hud(){s.textContent='Score '+score;l.textContent='Jaan '+lives}
+function draw(){x.clearRect(0,0,W,H);x.fillStyle='#3ddc97';x.fillRect(px-45,H-40,90,14);if(on){x.fillStyle='#ffd23f';x.beginPath();x.arc(bx,by,15,0,7);x.fill()}}
+function loop(t){
+ if(!on)return;
+ const d=Math.min((t-last)/1000,.05);last=t;
+ by+=(H*.4+score*12)*d;
+ if(by>H-52&&by<H-26&&Math.abs(bx-px)<58){score++;hud();drop()}
+ else if(by>H+15){lives--;hud();drop();if(!lives){on=false;b.textContent='Score '+score+'. Phir khelo';b.hidden=false}}
+ draw();if(on)requestAnimationFrame(loop);
+}
+b.onclick=()=>{score=0;lives=3;on=true;b.hidden=true;hud();drop();last=performance.now();requestAnimationFrame(loop)};
+const move=v=>{px=Math.max(45,Math.min(W-45,v));if(!on)draw()};
+c.onpointerdown=c.onpointermove=e=>move(e.offsetX);
+onkeydown=e=>{if(e.key==='ArrowLeft')move(px-40);if(e.key==='ArrowRight')move(px+40)};
+onresize=size;size();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
